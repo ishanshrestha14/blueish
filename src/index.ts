@@ -13,8 +13,8 @@ export type Store<T> = {
 
 export function createStore<T>(initialState: T): Store<T> {
   let currentState: T = initialState;
-  let listenerId = 0;
-  const listeners: Record<string, Listener<T>> = {};
+
+  const listeners = new Set<Listener<T>>();
 
   return {
     getState() {
@@ -40,12 +40,9 @@ export function createStore<T>(initialState: T): Store<T> {
     },
 
     subscribe(listener) {
-      const id = String(++listenerId);
-      // 1. Add the listener to your `listeners` Record using the id
-      listeners[id] = listener;
-      // 2. Return a cleanup function that deletes that id from `listeners`
+      listeners.add(listener);
       return () => {
-        delete listeners[id];
+        listeners.delete(listener);
       };
     },
   };
