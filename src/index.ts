@@ -9,9 +9,11 @@ export type Store<T> = {
   setState(partial: Partial<T>): void;
   setState(updater: (prevState: Immutable<T>) => Partial<T>): void;
   subscribe(listener: Listener<T>): () => void;
+  reset(): void;
 };
 
 export function createStore<T>(initialState: T): Store<T> {
+  const originalState = initialState;
   let currentState: T = initialState;
 
   const listeners = new Set<Listener<T>>();
@@ -34,6 +36,13 @@ export function createStore<T>(initialState: T): Store<T> {
       }
 
       // Notify all listeners
+      listeners.forEach((listener) =>
+        listener(currentState as Immutable<T>),
+      );
+    },
+    reset() {
+      currentState = originalState;
+
       Object.values(listeners).forEach((listener) =>
         listener(currentState as Immutable<T>),
       );
